@@ -1,0 +1,261 @@
+[14/10/47 08:03 م] Athir x: <!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atheer ❤️ Hadeel</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  background: linear-gradient(-45deg,#ff758c,#7F7FD5,#86A8E7,#ff7eb3);
+  background-size: 400% 400%;
+  animation: bg 10s ease infinite;
+  color: white;
+  text-align: center;
+  overflow-x: hidden;
+}
+
+@keyframes bg {
+  0% {background-position:0% 50%;}
+  50% {background-position:100% 50%;}
+  100% {background-position:0% 50%;}
+}
+
+/* Glass Card */
+.card {
+  margin-top: 80px;
+  background: rgba(255,255,255,0.1);
+  padding: 25px;
+  border-radius: 20px;
+  backdrop-filter: blur(12px);
+  display: inline-block;
+  animation: fadeIn 1s ease;
+}
+
+input, textarea {
+  padding: 10px;
+  margin: 8px;
+  border-radius: 10px;
+  border: none;
+  width: 220px;
+  outline: none;
+}
+
+button {
+  padding: 10px 20px;
+  border-radius: 20px;
+  border: none;
+  background: white;
+  color: #ff4d6d;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  transform: scale(1.1);
+}
+
+.hidden { display:none; }
+
+/* Tabs */
+.tab { display:none; padding:20px; }
+.active { display:block; }
+
+/* Chat */
+.chat-box {
+  background: white;
+  color: black;
+  width: 320px;
+  height: 300px;
+  margin: auto;
+  border-radius: 15px;
+  overflow-y: auto;
+  padding: 10px;
+}
+
+.msg {
+  margin: 5px;
+  padding: 8px;
+  border-radius: 10px;
+}
+
+.me { background: #ff7eb3; color: white; text-align: right; }
+.bot { background: #eee; text-align: left; }
+
+/* Media */
+img {
+  width: 160px;
+  border-radius: 15px;
+  margin-top: 10px;
+}
+
+video {
+  width: 260px;
+  border-radius: 15px;
+  margin-top: 10px;
+}
+
+/* Hearts */
+.heart {
+  position: absolute;
+  animation: floatUp 6s linear infinite;
+}
+
+@keyframes floatUp {
+  0% {transform: translateY(100vh); opacity:1;}
+  100% {transform: translateY(-10vh); opacity:0;}
+}
+
+@keyframes fadeIn {
+  from {opacity:0; transform:translateY(20px);}
+  to {opacity:1; transform:translateY(0);}
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="login" class="card">
+  <h2>💖 تسجيل الدخول</h2>
+  <input id="user" placeholder="اسم المستخدم"><br>
+  <input id="pass" type="password" placeholder="كلمة السر"><br>
+  <button onclick="login()">دخول</button>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+
+  <h1>مرحباً يا هديل 💕</h1>
+
+  <div>
+    <button onclick="showTab('home')">🏠</button>
+    <button onclick="showTab('chat')">💬</button>
+    <button onclick="showTab('memories')">📸</button>
+    <button onclick="showTab('video')">🎥</button>
+  </div>
+
+  <!-- HOME -->
+  <div id="home" class="tab active">
+    <h2>💌 رسالة خاصة</h2>
+    <p>أحبك يا هديل ❤️</p>
+  </div>
+
+  <!-- CHAT -->
+  <div id="chat" class="tab">
+    <h2>💬 شات ذكي</h2>
+    <div class="chat-box" id="chatBox"></div>
+    <textarea id="msgInput" placeholder="اكتب رسالة..."></textarea><br>
+    <button onclick="sendMsg()">إرسال</button>
+  </div>
+
+  <!-- MEMORIES -->
+  <div id="memories" class="tab">
+    <h2>📸 ذكريات</h2>
+    <img src="hadeel.jpg">
+    <img src="hadeel.jpg">
+  </div>
+
+  <!-- VIDEO -->
+  <div id="video" class="tab">
+    <h2>🎥 فيديو خاص</h2>
+    <video controls>
+      <source src="video.mp4" type="video/mp4">
+    </video>
+  </div>
+
+</div>
+
+<script>
+
+// Login
+function login(){
+  let u=document.getElementById(athir).value;
+  let p=document.getElementById(hadil).value;
+
+  if(u==="athir" && p==="hadeel"){
+    document.getElementById("login").classList.add("hidden");
+    document.getElementById("app").classList.remove("hidden");
+    startHearts();
+  } else {
+    alert("❌ خطأ");
+  }
+}
+
+// Tabs
+function showTab(t){
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+  document.getElementById(t).classList.add("active");
+}
+
+// Chat UI
+function addMsg(text,type){
+  let box=document.getElementById("chatBox");
+  let div=document.createElement("div");
+  div.className="msg "+type;
+  div.innerText=text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+// Send message
+async function sendMsg(){
+  let input=document.getElementById("msgInput");
+[14/10/47 08:03 م] Athir x: let text=input.value;
+  if(!text) return;
+
+  addMsg(text,"me");
+  input.value="";
+
+  addMsg("... جاري الرد", "bot");
+
+  const reply = await getAIResponse(text);
+
+  let box=document.getElementById("chatBox");
+  box.lastChild.remove();
+
+  addMsg(reply,"bot");
+}
+
+// AI API
+async function getAIResponse(message){
+  const res = await fetch("https://api.openai.com/v1/chat/completions", {
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json",
+      "Authorization":"Bearer YOUR_API_KEY"
+    },
+    body:JSON.stringify({
+      model:"gpt-4o-mini",
+      messages:[
+        { role:"system", content:"أنت مساعد رومانسي لطيف تتكلم مع فتاة اسمها هديل بأسلوب حنون ومحب." },
+        { role:"user", content:message }
+      ]
+    })
+  });
+
+  const data = await res.json();
+  return data.choices[0].message.content;
+}
+
+// Hearts animation
+function startHearts(){
+  setInterval(()=>{
+    let h=document.createElement("div");
+    h.className="heart";
+    h.innerHTML="❤️";
+    h.style.left=Math.random()*100+"vw";
+    h.style.fontSize=(Math.random()*20+10)+"px";
+    document.body.appendChild(h);
+
+    setTimeout(()=>h.remove(),6000);
+  },300);
+}
+
+</script>
+
+</body>
+</html>
